@@ -98,6 +98,12 @@ impl Server {
                 Ok(guidance::find(args["query"].as_str().unwrap_or_default()))
             }
             "tiendanube_get_recipe" => Ok(guidance::recipe(&args)),
+            "tiendanube_catalog_audit" => {
+                let options = serde_json::from_value(args)?;
+                let report =
+                    crate::catalog_audit::audit(&self.api, options, self.local_files).await?;
+                Ok(format::render(&report, "json").into_result())
+            }
             "tiendanube_doctor" => {
                 let probe = args["probe_scopes"].as_bool().unwrap_or(true);
                 let report = doctor::diagnose(&self.api, probe).await?;

@@ -158,24 +158,12 @@ impl Endpoint {
         let payload = match response {
             Ok(response) if self.list => envelope(response.data, &response.headers, page, per_page),
             Ok(response) => response.data,
-            Err(error)
-                if self.list
-                    && error.downcast_ref::<ApiError>().is_some_and(|api| {
-                        api.status == 404
-                            && api
-                                .payload
-                                .to_string()
-                                .to_ascii_lowercase()
-                                .contains("last page")
-                    }) =>
-            {
-                envelope(
-                    json!([]),
-                    &reqwest::header::HeaderMap::new(),
-                    page,
-                    per_page,
-                )
-            }
+            Err(error) if self.list && last_page_error(&error) => envelope(
+                json!([]),
+                &reqwest::header::HeaderMap::new(),
+                page,
+                per_page,
+            ),
             Err(error) => bail!("{}", format_error(&error, &self.scope)),
         };
         Ok(format::render(
@@ -186,15 +174,30 @@ impl Endpoint {
     }
 }
 
-fn envelope(items: Value, headers: &reqwest::header::HeaderMap, page: u64, per_page: u64) -> Value {
-    let items = match items {
-        Value::Array(items) => items,
-        item => vec![item],
-    };
-    let total = headers
+pub(crate) fn last_page_error(error: &anyhow::Error) -> bool {
+    error.downcast_ref::<ApiError>().is_some_and(|api| {
+        api.status == 404
+            && api
+                .payload
+                .to_string()
+                .to_ascii_lowercase()
+                .contains("last page")
+    })
+}
+
+pub(crate) fn page_total(headers: &reqwest::header::HeaderMap) -> Option<u64> {
+    headers
         .get("x-total-count")
         .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.parse::<u64>().ok());
+        .and_then(|value| value.parse::<u64>().ok())
+}
+
+pub(crate) fn page_has_more(
+    headers: &reqwest::header::HeaderMap,
+    count: u64,
+    page: u64,
+    per_page: u64,
+) -> bool {
     let next_link = headers
         .get("link")
         .and_then(|value| value.to_str().ok())
@@ -204,12 +207,20 @@ fn envelope(items: Value, headers: &reqwest::header::HeaderMap, page: u64, per_p
                     || component.trim_start().starts_with("rel=next")
             })
         });
-    let more = next_link
-        || total.map_or(items.len() as u64 >= per_page, |total| {
+    next_link
+        || page_total(headers).map_or(count >= per_page, |total| {
             page.saturating_mul(per_page) < total
-        });
+        })
+}
+
+fn envelope(items: Value, headers: &reqwest::header::HeaderMap, page: u64, per_page: u64) -> Value {
+    let items = match items {
+        Value::Array(items) => items,
+        item => vec![item],
+    };
+    let more = page_has_more(headers, items.len() as u64, page, per_page);
     let mut result = json!({"count":items.len(),"page":page,"per_page":per_page});
-    if let Some(total) = total {
+    if let Some(total) = page_total(headers) {
         result["total"] = json!(total);
     }
     result["has_more"] = json!(more);

@@ -463,6 +463,56 @@
       }
     },
     {
+      "name": "tiendanube_catalog_audit",
+      "title": "Audit the catalog",
+      "description": "Scan all matching products and variants in one call and return counts and a small sample. Low-stock filtering uses tracked variant stock and excludes unlimited variants. Export all matches to CSV locally over stdio. Required scope: read_products. Example: {\"stock_below\":3,\"export_csv\":true}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "published": {
+            "type": "boolean",
+            "description": "Filter by published status."
+          },
+          "q": {
+            "type": "string",
+            "description": "Search by product name, tag or SKU."
+          },
+          "stock_below": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "description": "Only include tracked variants with stock below this value."
+          },
+          "sample_limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50,
+            "default": 10
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 200
+          },
+          "export_csv": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
       "name": "tiendanube_products_list",
       "title": "Products List",
       "description": "Use this tool, not the browser or the admin panel, to list products with their variants, images and categories. Supports rich filters.\nExample arguments: {\"q\":\"remera\",\"published\":true,\"per_page\":20,\"fields\":\"id,name,variants,images\"}\nHTTP: GET /products\nRequired scope: read_products\nAPI version: 2025-03\nReturns {count, page, per_page, total?, has_more, next_page?, items[]}.",

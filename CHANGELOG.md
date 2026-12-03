@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2
+
+- Added `tiendanube_catalog_audit` and native `catalog-audit`. Fetches projected fields across pages and reports variant-level stock with an optional local CSV.
+- JSON tool responses use compact formatting. When a paginated result is truncated, it asks the caller to narrow or restart the query instead of offering a next page that skips omitted rows.
+
 ## 2.0.1
 
 Native Antigravity support (Desktop IDE & `agy` CLI) and explicit zero-rotation upgrade guides.

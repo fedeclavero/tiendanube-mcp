@@ -12,13 +12,13 @@ Copiá, pegá y adaptá. Cada receta indica qué herramientas va a usar la IA. L
 
 ## Stock & catalog / Stock y catálogo
 
-4. **"List products with stock below 5, sorted by lowest stock."** / *"Listá productos con stock menor a 5, ordenados de menor a mayor."* → `tiendanube_products_list` (`max_stock`)
+4. **"Find all variants with stock below 5."** / *"Encontrá todas las variantes con stock menor a 5."* → `tiendanube_catalog_audit` (`stock_below: 5`)
 5. ✍️ **"Set the stock of SKU `REM-001-M` to 40."** / *"Poné en 40 el stock del SKU `REM-001-M`."* → `tiendanube_products_get_by_sku`, `tiendanube_variants_update_stock`
 6. ✍️ **"Add 20 units to every variant of product 123."** → `tiendanube_variants_update_stock` (`action: variation`)
 7. ✍️ **"Raise prices 12% in category 'Verano'. Show me a before/after table first."** / *"Subí 12 % los precios de la categoría 'Verano'. Mostrame antes una tabla antes/después."* → `tiendanube_categories_list`, `tiendanube_products_list`, `tiendanube_products_batch_stock_price`
 8. ✍️ **"Create the product 'Remera Básica' in sizes S, M, L with price 15000 and stock 10 each."** → `tiendanube_products_create`
 9. ✍️ **"Create the category tree Ropa › Remeras and move these 5 products into it."** → `tiendanube_categories_create`, `tiendanube_products_update`
-10. **"Export all products and their variants as a CSV-style table."** → `tiendanube_products_list` (paginate with `page`)
+10. **"Export product and variant stock and pricing to CSV."** → `tiendanube_catalog_audit` (`export_csv: true` over local `stdio`)
 
 ## Orders & fulfillment / Órdenes y despachos
 

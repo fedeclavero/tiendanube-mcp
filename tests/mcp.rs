@@ -127,7 +127,7 @@ async fn streamable_http_enforces_auth_blocks_local_files_and_revokes_rotated_to
             .await?,
     )
     .await?;
-    assert_eq!(list["result"]["tools"].as_array().map(Vec::len), Some(198));
+    assert_eq!(list["result"]["tools"].as_array().map(Vec::len), Some(199));
     let start = rpc(request(json!({
         "jsonrpc":"2.0","id":3,"method":"tools/call",
         "params":{"name":"tiendanube_start_here","arguments":{}}
@@ -207,7 +207,14 @@ async fn stdio_exposes_contract_and_keeps_oauth_in_terminal() -> anyhow::Result<
         .spawn()?;
     let running = ().serve(transport).await?;
     let tools = running.list_all_tools().await?;
-    assert_eq!(tools.len(), 198);
+    assert_eq!(tools.len(), 199);
+    let audit = running
+        .call_tool(
+            CallToolRequestParams::new("tiendanube_catalog_audit")
+                .with_arguments(json!({"sample_limit": 51}).as_object().unwrap().clone()),
+        )
+        .await?;
+    assert_eq!(audit.is_error, Some(true));
     let resources = running.list_all_resources().await?;
     assert_eq!(resources.len(), 4);
 

@@ -15,7 +15,7 @@
 
 **🇪🇸 [Leer en español](README.es.md)** · [Website](https://fedeclavero.github.io/tiendanube-mcp/) · [Agent install guide](guides/AGENT_INSTALL.md) · [Tool reference](guides/TOOLS.md) · [Prompt recipes](guides/RECIPES.md)
 
-**`tiendanube-mcp` is a free, open-source [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server written in Rust for Tiendanube and Nuvemshop merchants.** Connect **Claude Code**, **Codex (ChatGPT desktop app / CLI)**, or **Antigravity (Desktop / `agy`)** to your store and ask in plain language — *"which products have less than 5 units left?"*, *"raise all prices in the Summer category by 12%"*, *"which orders are paid but not shipped?"* — through **198 tools** covering **39 official API resources** plus guided workflows such as creating combos with local images.
+**`tiendanube-mcp` is a free, open-source [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server written in Rust for Tiendanube and Nuvemshop merchants.** Connect **Claude Code**, **Codex (ChatGPT desktop app / CLI)**, or **Antigravity (Desktop / `agy`)** to your store and ask in plain language — *"which products have less than 5 units left?"*, *"raise all prices in the Summer category by 12%"*, *"which orders are paid but not shipped?"* — through **199 tools** covering **39 official API resources** plus guided workflows such as creating combos with local images.
 
 > **Not affiliated with Tiendanube or Nuvemshop.** Independent open-source project. Tiendanube and Nuvemshop are trademarks of their owners.
 
@@ -46,7 +46,7 @@ Your existing `~/.config/tiendanube-mcp/credentials.json` (`%APPDATA%\tiendanube
 ### What changed in v2.x (Rust migration)
 
 - **Native Rust binary (zero runtimes):** Replaced Node.js/TypeScript (`npx`) with a standalone static executable (~0s startup, no Node.js, Python, Rust, or VC++ Redistributable needed on Windows 11).
-- **Full access from day one:** Removed read-only mode — all **198 tools** operate with full read and write permissions out of the box.
+- **Full access from day one:** Removed read-only mode — all **199 tools** operate with full read and write permissions out of the box.
 - **Native support for 3 clients:** One installer now configures **Claude Code**, **Codex**, and **Antigravity** (Desktop & `agy`) while preserving backups and unrelated MCP servers.
 - **Hardened security & accuracy:** Exact `Decimal` arithmetic for combos, atomic `0600` credential writes, loopback-only HTTP transport with Host/Origin checks and rotatable tokens, and stdio-only local file uploads. See [CHANGELOG.md](CHANGELOG.md) for full release notes.
 
@@ -88,7 +88,7 @@ Saved credentials in `~/.config/tiendanube-mcp/credentials.json` (`%APPDATA%\tie
 
 | You say | The AI uses |
 | --- | --- |
-| "List products with stock below 5, cheapest first" | `tiendanube_products_list` |
+| "Find all variants with stock below 5 and save them to CSV" | `tiendanube_catalog_audit` |
 | "Set the stock of SKU `REM-001-M` to 40" | `tiendanube_products_get_by_sku` → `tiendanube_variants_update_stock` |
 | "Build two combos with products I already sell, with a nice image each" | `tiendanube_create_combo` (+ your image tool → `image_files`) |
 | "Apply 10% off to the whole 'Verano' category" | `tiendanube_products_list` → `tiendanube_products_batch_stock_price` |
@@ -99,6 +99,16 @@ Saved credentials in `~/.config/tiendanube-mcp/credentials.json` (`%APPDATA%\tie
 | "Subscribe my backend to `order/paid` events" | `tiendanube_webhooks_create` |
 
 More than 20 copy-paste prompts in [guides/RECIPES.md](guides/RECIPES.md).
+
+### Catalog audit
+
+`tiendanube_catalog_audit` reads the product pages in one call and reports how many products and variants it reviewed. Filter by search text, publication status or tracked stock. Variants with unlimited stock are excluded when you set a stock threshold. MCP over `stdio` and the native CLI can save all matching variants to a local CSV.
+
+```bash
+tiendanube-mcp catalog-audit --stock-below 5 --export-csv --json
+```
+
+Check `complete` before relying on the totals or CSV. The report shows failures explicitly. It describes the variant's overall stock. Use the location tools for stock at a particular warehouse.
 
 ## What's covered
 
@@ -113,13 +123,13 @@ More than 20 copy-paste prompts in [guides/RECIPES.md](guides/RECIPES.md).
 | Payments & billing | 25 | Payment providers/options, transactions, disputes, external invoices, app billing |
 | Content | 15 | Pages, blog, email templates, scripts |
 | Extensibility | 35 | Metafields, custom fields, custom objects, webhooks (36 events) |
-| Guide & workflows | 8 | `tiendanube_start_here`, `tiendanube_find_tool`, `tiendanube_get_recipe`, `tiendanube_doctor`, `tiendanube_api_request`, `tiendanube_create_combo`, `tiendanube_product_image_add_from_file`, terminal OAuth helper |
+| Guide & workflows | 9 | Tool discovery, recipes, diagnostics, raw API access, catalog audit, combos, local image upload and terminal OAuth |
 
 Full list with routes and required scopes: **[guides/TOOLS.md](guides/TOOLS.md)**. Also exposes MCP documentation resources (`tiendanube://docs/*`, `tiendanube://guide/*`).
 
 ## Full access & security design
 
-- **Full permissions from day one** — All **198 tools** are enabled with full read and write access (there is no read-only mode). Setup guides you to enable **all available permissions** so you never hit 403 errors later.
+- **Full permissions from day one** — All **199 tools** are enabled with full read and write access (there is no read-only mode). Setup guides you to enable **all available permissions** so you never hit 403 errors later.
 - **Secrets stay local** — Credentials live in a private user-level file (`0600` on Linux/macOS, user profile ACL on Windows), are entered privately in the terminal, and are never returned to the chat. OAuth runs locally via `tiendanube-mcp login`.
 - **Hardened transports** — Streamable HTTP binds to loopback only, validates `Host` and `Origin`, requires a Bearer or path token (`tiendanube-mcp http-token` or `MCP_AUTH_TOKEN`), and blocks local filesystem uploads (`image_files` / `file_path` work only over local `stdio`).
 - **Rate-limit aware & exact decimal math** — Follows Tiendanube's leaky-bucket headers, retries 429 on `GET` requests safely without duplicating writes, and calculates combo prices and weights with exact decimal arithmetic.

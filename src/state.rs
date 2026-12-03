@@ -51,7 +51,7 @@ pub fn credentials_path() -> PathBuf {
     config_dir().join(CREDENTIALS)
 }
 
-fn ensure_dir() -> Result<PathBuf> {
+pub(crate) fn ensure_dir() -> Result<PathBuf> {
     let dir = config_dir();
     ensure!(
         dir.is_absolute(),

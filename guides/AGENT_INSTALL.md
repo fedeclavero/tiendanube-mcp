@@ -16,7 +16,7 @@ Si ya existe:
 1. Descargá y verificá el binario nativo de la última release (Paso 1) y reemplazá el ejecutable en la carpeta fija (`%LOCALAPPDATA%\Programs\tiendanube-mcp\tiendanube-mcp.exe` en Windows, `~/.local/bin/tiendanube-mcp` en Linux/macOS). Si Windows avisa que el archivo está en uso, pedile al usuario que cierre su cliente un momento y volvé a copiarlo.
 2. Ejecutá `TN doctor --no-probe --json` (o `TN doctor --offline --json` si no hay internet). Si devuelve `"ok": true` (o `"tokenSet": true` sin `missingWriteScopes`), **NO toques `credentials.json` ni ejecutes `configure`/`login`**.
 3. Re-registrá el cliente del usuario con `TN install --client <claude-code|codex|antigravity|all> --json` (migra automáticamente cualquier registro viejo con `npx` al binario nativo en Rust y conserva el resto de los servidores MCP).
-4. Verificá `ok: true` y `launch_check.tools: 198`, y avisale al usuario qué cambió (binario nativo en Rust sin dependencias, arranque instantáneo, acceso completo en las 198 tools sin modo solo lectura, soporte nativo para Claude Code, Codex y Antigravity, y **sus credenciales quedaron intactas**) y que cierre y vuelva a abrir el cliente (o toque *Refresh* en Antigravity).
+4. Verificá `ok: true` y `launch_check.tools: 199`, y avisale al usuario qué cambió (binario nativo en Rust sin dependencias, arranque instantáneo, acceso completo en las 199 tools sin modo solo lectura, soporte nativo para Claude Code, Codex y Antigravity, y **sus credenciales quedaron intactas**) y que cierre y vuelva a abrir el cliente (o toque *Refresh* en Antigravity).
 
 ## 0. Instalación nueva: pedí permiso una sola vez y explicá cómo vas a trabajar
 
@@ -136,7 +136,7 @@ El instalador conserva tus otros servidores, migra instalaciones viejas de `npx`
 
 ## 5. Verificá y avisale al usuario qué hacer ahora
 
-1. En el JSON de `install`, verificá `ok: true`, `launch_check.ok: true` y `launch_check.tools: 198`.
+1. En el JSON de `install`, verificá `ok: true`, `launch_check.ok: true` y `launch_check.tools: 199`.
 2. Ejecutá `TN doctor --json` y resolvé vos mismo cada `nextSteps` si algo falla (para verificar solo el estado local sin llamar a la API, usá `TN doctor --offline --json`).
 3. Avisale al usuario en lenguaje claro que **cierre por completo y vuelva a abrir** su app de IA (Claude Code, la app de ChatGPT con Codex o Antigravity; en Antigravity también alcanza con tocar *Settings → Installed MCP Servers → Refresh*). En la nueva sesión llamá `tiendanube_start_here` y `tiendanube_store_get`. Si la sesión actual necesita reiniciarse para cargar las herramientas, dejá claro que la instalación y verificación técnica quedaron listas y solo falta reiniciar para probarlo desde el chat.
 

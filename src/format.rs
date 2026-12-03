@@ -113,7 +113,7 @@ fn as_text(data: &Value, format: &str) -> String {
         markdown(data, 0, &mut text);
         text
     } else {
-        pretty(data)
+        data.to_string()
     }
 }
 
@@ -155,8 +155,17 @@ pub fn render(data: &Value, format: &str) -> Rendered {
         }
         list["count"] = json!(count);
         list["truncated"] = json!(true);
+        let next_step = if let Some(object) =
+            list.as_object_mut().filter(|row| row.contains_key("page"))
+        {
+            object.remove("next_page");
+            object.insert("has_more".into(), json!(true));
+            "Next step: restart at page 1 with smaller per_page or fewer fields so you can read every row."
+        } else {
+            "Next step: narrow the fields or add filters to get the remaining rows."
+        };
         list["truncation_message"] = json!(format!(
-            "Response truncated from {} to {count} items. Use a smaller per_page, the 'fields' parameter, or more filters to narrow the result.",
+            "Response truncated from {} to {count} items. {next_step}",
             items.len()
         ));
         text = as_text(&list, format);
@@ -211,11 +220,12 @@ mod tests {
     #[test]
     fn truncates_items_in_structured_responses_too() {
         let item = json!({"handle": "ab".repeat(3000)});
-        let data = json!({"count": 10, "page": 1, "per_page": 10, "has_more": true, "items": vec![item; 10]});
+        let data = json!({"count": 10, "page": 1, "per_page": 10, "has_more": true, "next_page": 2, "items": vec![item; 10]});
         let result = render(&data, "json");
         assert_eq!(result.structured["count"], json!(2));
         assert_eq!(result.structured["items"].as_array().map(Vec::len), Some(2));
         assert_eq!(result.structured["truncated"], true);
+        assert!(result.structured.get("next_page").is_none());
         assert!(result.text.encode_utf16().count() < CHARACTER_LIMIT);
     }
 }

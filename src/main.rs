@@ -1,5 +1,6 @@
 mod auth;
 mod catalog;
+mod catalog_audit;
 mod client;
 mod doctor;
 mod format;
@@ -47,6 +48,8 @@ enum Command {
     Serve(ServeArgs),
     /// Diagnostica la instalación, la tienda y los permisos.
     Doctor(doctor::DoctorArgs),
+    /// Recorre el catálogo y devuelve un resumen por variante.
+    CatalogAudit(CatalogAuditArgs),
     /// Registra el servidor en Claude Code y/o Codex.
     Install(installer::InstallArgs),
     /// Quita el servidor de Claude Code y/o Codex.
@@ -57,6 +60,15 @@ enum Command {
     HttpToken(http::TokenArgs),
     /// Imprime la referencia completa de herramientas en Markdown.
     ToolsDoc,
+}
+
+#[derive(Args)]
+struct CatalogAuditArgs {
+    #[command(flatten)]
+    options: catalog_audit::AuditOptions,
+    /// Devuelve JSON compacto para agentes y scripts.
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(Clone, ValueEnum)]
@@ -83,6 +95,7 @@ impl Command {
             Self::Configure(args) => args.json,
             Self::Login(args) => args.json,
             Self::Doctor(args) => args.json,
+            Self::CatalogAudit(args) => args.json,
             Self::Install(args) => args.json,
             Self::Uninstall(args) => args.json,
             Self::Clients(args) => args.json,
@@ -101,6 +114,17 @@ impl Command {
                 Transport::Http => http::serve(&args.host, args.port, args.allowed_hosts).await?,
             },
             Self::Doctor(args) => return args.run().await,
+            Self::CatalogAudit(args) => {
+                let result = catalog_audit::audit(&client::Api::new(), args.options, true).await?;
+                if args.json {
+                    println!("{result}");
+                } else {
+                    println!("{}", format::pretty(&result));
+                }
+                if result["complete"] != true {
+                    return Ok(ExitCode::FAILURE);
+                }
+            }
             Self::Install(args) => return args.run().await,
             Self::Uninstall(args) => return args.run().await,
             Self::Clients(args) => return args.run().await,

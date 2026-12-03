@@ -37,7 +37,7 @@ Rules: i18n text fields are language objects (`{"es": "..."}`); price, SKU, weig
   - `cargo package --locked --no-verify`
 - Layout:
   - `src/main.rs` — CLI entry point (`serve`, `onboard`, `configure`, `login`, `install`, `uninstall`, `clients`, `doctor`, `http-token`, `tools-doc`) and default stdio/HTTP dispatch.
-  - `src/server.rs` — MCP server (`rmcp`), JSON Schema input validation + defaults, 198 tool dispatch, 4 Markdown resources.
+  - `src/server.rs` — MCP server (`rmcp`), JSON Schema input validation + defaults, 199 tool dispatch, 4 Markdown resources.
   - `src/http.rs` — Streamable HTTP transport (loopback-only, `Host`/`Origin` validation, Bearer + `/mcp/{token}` + `/t/{token}/mcp`, token rotation, local files disabled).
   - `src/client.rs` — Tiendanube/Nuvemshop HTTPS client (dual auth headers, leaky-bucket rate-limit pacing, safe GET-only 429 retries, secret stripping, route validation).
   - `src/catalog.rs` — Declarative catalog runner backed by `src/data/endpoints.json` and `src/data/mcp_contract.json`.

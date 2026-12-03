@@ -29,7 +29,7 @@ struct ImageFile {
     path: PathBuf,
 }
 
-fn text_of<'a>(value: &'a Value, lang: &str) -> &'a str {
+pub(crate) fn text_of<'a>(value: &'a Value, lang: &str) -> &'a str {
     value
         .as_str()
         .or_else(|| {
